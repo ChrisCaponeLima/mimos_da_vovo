@@ -1,0 +1,15 @@
+# Dependencies
+/mimos_frontend/node_modules
+/mimos_backend/node_modules
+
+# Logs and Build
+/mimos_frontend/.nuxt
+/mimos_frontend/.output
+/mimos_backend/dist
+npm-debug.log*
+
+# Local Database and Configuration
+/mimos_backend/mimos_da_vovo.db
+.env
+.DS_Store
+.env.loca
