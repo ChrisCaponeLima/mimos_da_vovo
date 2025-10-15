@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../../mimos_backend/mimos_da_vovo.db"
+}
+
+model Bordado {
+  id              Int               @id @default(autoincrement())
+  nome            String            @unique(map: "sqlite_autoindex_Bordado_1")
+  custo_execucao  Float
+  Receita_Bordado Receita_Bordado[]
+}
+
+model Configuracao_Financeira {
+  id                  Int   @id @default(autoincrement())
+  taxa_embalagem      Float @default(0.0)
+  taxa_impostos       Float @default(0.0)
+  taxa_comissao       Float @default(0.0)
+  margem_lucro_minima Float @default(0.0)
+}
+
+model Insumo {
+  id              Int              @id @default(autoincrement())
+  nome            String           @unique(map: "sqlite_autoindex_Insumo_1")
+  unidade_compra  String
+  custo_unitario  Float
+  metragem_total  Float?
+  custo_por_metro Float?
+  Receita_Insumo  Receita_Insumo[]
+}
+
+model Parte_Generica {
+  id             Int              @id @default(autoincrement())
+  nome           String           @unique(map: "sqlite_autoindex_Parte_Generica_1")
+  Variacao_Parte Variacao_Parte[]
+}
+
+model Processo {
+  id                 Int                @id @default(autoincrement())
+  nome               String             @unique(map: "sqlite_autoindex_Processo_1")
+  custo_tempo_minuto Float
+  Receita_Processo   Receita_Processo[]
+}
+
+model Produto_Base {
+  id              Int               @id @default(autoincrement())
+  nome            String            @unique(map: "sqlite_autoindex_Produto_Base_1")
+  descricao       String?
+  Produto_Receita Produto_Receita[]
+}
+
+model Produto_Receita {
+  id                  Int              @id @default(autoincrement())
+  id_produto_base     Int
+  id_receita_variacao Int
+  quantidade          Int              @default(1)
+  Receita_Variacao    Receita_Variacao @relation(fields: [id_receita_variacao], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Produto_Base        Produto_Base     @relation(fields: [id_produto_base], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id_produto_base, id_receita_variacao], map: "sqlite_autoindex_Produto_Receita_1")
+}
+
+model Receita_Bordado {
+  id                  Int              @id @default(autoincrement())
+  id_receita_variacao Int
+  id_bordado          Int
+  quantidade          Int              @default(1)
+  Bordado             Bordado          @relation(fields: [id_bordado], references: [id], onUpdate: NoAction)
+  Receita_Variacao    Receita_Variacao @relation(fields: [id_receita_variacao], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id_receita_variacao, id_bordado], map: "sqlite_autoindex_Receita_Bordado_1")
+}
+
+model Receita_Insumo {
+  id                   Int              @id @default(autoincrement())
+  id_receita_variacao  Int
+  id_insumo            Int
+  quantidade_consumida Float
+  Insumo               Insumo           @relation(fields: [id_insumo], references: [id], onUpdate: NoAction)
+  Receita_Variacao     Receita_Variacao @relation(fields: [id_receita_variacao], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id_receita_variacao, id_insumo], map: "sqlite_autoindex_Receita_Insumo_1")
+}
+
+model Receita_Processo {
+  id                  Int              @id @default(autoincrement())
+  id_receita_variacao Int
+  id_processo         Int
+  tempo_minutos       Float
+  Processo            Processo         @relation(fields: [id_processo], references: [id], onUpdate: NoAction)
+  Receita_Variacao    Receita_Variacao @relation(fields: [id_receita_variacao], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id_receita_variacao, id_processo], map: "sqlite_autoindex_Receita_Processo_1")
+}
+
+model Receita_Variacao {
+  id                Int                @id @default(autoincrement())
+  id_variacao_parte Int
+  tamanho           String
+  Produto_Receita   Produto_Receita[]
+  Receita_Bordado   Receita_Bordado[]
+  Receita_Insumo    Receita_Insumo[]
+  Receita_Processo  Receita_Processo[]
+  Variacao_Parte    Variacao_Parte     @relation(fields: [id_variacao_parte], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model Variacao_Parte {
+  id                Int                @id @default(autoincrement())
+  id_parte_generica Int
+  nome_variacao     String
+  Receita_Variacao  Receita_Variacao[]
+  Parte_Generica    Parte_Generica     @relation(fields: [id_parte_generica], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
